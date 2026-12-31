@@ -1,7 +1,8 @@
 import { onInit } from "firebase-functions";
 import { onRequest } from "firebase-functions/https";
 import { defineSecret } from "firebase-functions/params";
-import * as admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import { Express } from "express";
 import createApp from "./server";
 
@@ -13,17 +14,19 @@ let app: Express;
 // Secrets can't be read while the code is analyzed for deployment, only once
 // an instance starts.
 onInit(() => {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(serviceAccountKey.value())),
+  initializeApp({
+    credential: cert(JSON.parse(serviceAccountKey.value())),
     databaseURL: "https://text-hub-api.firebaseio.com",
   });
-  app = createApp(admin.firestore());
+  app = createApp(getFirestore());
 });
 
 // 2nd gen function. The former 1st gen "api" can't be converted in place, so
 // this one has its own name and both can run side by side: deploy with
 // `--only functions:apiV2` until "api" is no longer used, otherwise the
 // Firebase CLI offers to delete it.
-export const apiV2 = onRequest({ secrets: [serviceAccountKey] }, (req, res) =>
-  app(req, res)
+// `maxInstances` caps the bill if someone floods the API.
+export const apiV2 = onRequest(
+  { secrets: [serviceAccountKey], maxInstances: 5 },
+  (req, res) => app(req, res)
 );

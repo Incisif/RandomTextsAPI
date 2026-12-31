@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import * as admin from "firebase-admin";
+import { DecodedIdToken, getAuth } from "firebase-admin/auth";
 
 export interface AuthenticatedRequest extends Request {
-  user?: admin.auth.DecodedIdToken;
+  user?: DecodedIdToken;
 }
 
 const BEARER_PREFIX = /^Bearer +/i;
@@ -23,8 +23,7 @@ export const requireAuth = async (
   }
 
   try {
-    req.user = await admin
-      .auth()
+    req.user = await getAuth()
       .verifyIdToken(header.replace(BEARER_PREFIX, ""));
   } catch (error) {
     res.status(401).send("Invalid or expired token");

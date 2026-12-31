@@ -2,7 +2,9 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { Server } from "node:http";
 import { AddressInfo } from "node:net";
-import * as admin from "firebase-admin";
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue, Firestore } from "firebase-admin/firestore";
 import createApp from "../src/server";
 
 type Doc = Record<string, any>;
@@ -10,6 +12,7 @@ type Doc = Record<string, any>;
 const TOKENS: Record<string, Doc> = {
   alice: { uid: "alice-uid", email: "alice@example.com" },
   bob: { uid: "bob-uid", email: "bob@example.com" },
+  ghost: { uid: "ghost-uid", email: "ghost@example.com" },
   newcomer: { uid: "new-uid", email: "new@example.com" },
   noEmail: { uid: "phone-uid" },
   admin: { uid: "admin-uid", email: "admin@example.com", role: "admin" },
@@ -30,6 +33,8 @@ let users: Doc[];
 let progress: Record<string, Doc>;
 let updates: Doc[];
 let authUpdates: { uid: string; data: Doc }[];
+let authDeleted: string[];
+let failNextAdd: boolean;
 let server: Server;
 let baseUrl: string;
 
@@ -53,7 +58,12 @@ const db = {
           .filter((user) => user[field] === value)
           .map((user) => ({
             data: () => user,
-            ref: { update: async (data: Doc) => void updates.push(data) },
+            ref: {
+              update: async (data: Doc) => void updates.push(data),
+              delete: async () => {
+                users = users.filter((other) => other !== user);
+              },
+            },
           }));
         return { empty: docs.length === 0, docs };
       },
@@ -69,20 +79,27 @@ const db = {
       },
     }),
     add: async (data: Doc) => {
+      if (failNextAdd) throw new Error("Firestore is down");
       users.push(data);
       return { id: "new-doc" };
     },
   }),
-} as unknown as admin.firestore.Firestore;
+} as unknown as Firestore;
 
 before(async () => {
-  admin.initializeApp({ projectId: "test-project" });
-  const auth = admin.auth() as any;
+  initializeApp({ projectId: "test-project" });
+  const auth = getAuth() as any;
   auth.verifyIdToken = async (token: string) => {
     if (!TOKENS[token]) throw new Error("invalid token");
     return TOKENS[token];
   };
   auth.createUser = async () => ({ uid: "standard-uid" });
+  auth.deleteUser = async (uid: string) => {
+    if (uid === "ghost-uid") {
+      throw Object.assign(new Error(), { code: "auth/user-not-found" });
+    }
+    authDeleted.push(uid);
+  };
   auth.updateUser = async (uid: string, data: Doc) => {
     if (!users.some((user) => user.uid === uid)) throw new Error("no user");
     authUpdates.push({ uid, data });
@@ -101,6 +118,8 @@ beforeEach(() => {
   progress = {};
   updates = [];
   authUpdates = [];
+  authDeleted = [];
+  failNextAdd = false;
   users = [
     { ...TOKENS.alice, role: "user", sessionStats: [STATS] },
     { ...TOKENS.bob, role: "user" },
@@ -134,6 +153,7 @@ const protectedRoutes: [string, string, unknown?][] = [
   ["GET", "/user/userExists/alice@example.com"],
   ["GET", "/user/progress/alice-uid"],
   ["PUT", "/user/progress/alice-uid", { stars: {} }],
+  ["DELETE", "/user/account/alice-uid"],
 ];
 
 for (const [method, path, body] of protectedRoutes) {
@@ -192,7 +212,7 @@ test("updateSessionStats: stores known fields only", async () => {
   assert.equal(updates.length, 1);
   assert.ok(
     updates[0].sessionStats.isEqual(
-      admin.firestore.FieldValue.arrayUnion(STATS)
+      FieldValue.arrayUnion(STATS)
     )
   );
 });
@@ -471,4 +491,83 @@ test("deleteUser: also deletes the progress", async () => {
   assert.equal(res.status, 200);
   assert.deepEqual(progress, {});
   assert.equal(users.length, 1);
+  assert.deepEqual(authDeleted, ["alice-uid"]);
+});
+
+test("account: users delete everything about themselves, only", async () => {
+  await putProgress(PROGRESS);
+  progress["bob-uid"] = { stars: {} };
+  const res = await call("DELETE", "/user/account/alice-uid", "Bearer alice");
+  assert.equal(res.status, 204);
+  assert.deepEqual(Object.keys(progress), ["bob-uid"]);
+  assert.deepEqual(users.map((user) => user.uid), ["bob-uid"]);
+  assert.deepEqual(authDeleted, ["alice-uid"]);
+});
+
+test("account: succeeds when the Auth account is already gone", async () => {
+  const res = await call("DELETE", "/user/account/ghost-uid", "Bearer ghost");
+  assert.equal(res.status, 204);
+});
+
+const signUp = (changes: Doc = {}) =>
+  call("POST", "/user/createUser", undefined, {
+    email: "standard@example.com",
+    firstName: "Stan",
+    lastName: "Dard",
+    password: "test-password",
+    signInMethod: "standard",
+    ...changes,
+  });
+
+test("createUser standard: 400 for invalid fields", async () => {
+  const cases: Doc[] = [
+    { email: "not-an-email" },
+    { email: { evil: true } },
+    { email: `${"a".repeat(250)}@example.com` },
+    { firstName: " " },
+    { lastName: "x".repeat(101) },
+    { password: "short" },
+    { password: 12345678 },
+    { profilePictureUrl: "http://example.com/a.png" },
+    { signInMethod: "other" },
+  ];
+  for (const changes of cases) {
+    const res = await signUp(changes);
+    assert.equal(res.status, 400, JSON.stringify(changes));
+  }
+  assert.equal(users.length, 2);
+});
+
+test("createUser standard: no orphan account, no internal message", async () => {
+  failNextAdd = true;
+  const res = await signUp();
+  assert.equal(res.status, 500);
+  assert.equal(await res.text(), "Sign-up failed");
+  assert.deepEqual(authDeleted, ["standard-uid"]);
+});
+
+// Last: the counter lives as long as the app.
+test("createUser: 429 past the limit, even with a forged address", async () => {
+  let status = 0;
+  for (let i = 0; i < 45 && status !== 429; i += 1) {
+    const res = await fetch(`${baseUrl}/user/createUser`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": `10.0.0.${i}, 203.0.113.7`,
+      },
+      body: JSON.stringify({
+        ...googleUser,
+        signInMethod: "standard",
+        email: "alice@example.com",
+        password: "test-password",
+      }),
+    });
+    status = res.status;
+    if (status === 429) {
+      assert.equal(i, 40);
+      assert.ok(Number(res.headers.get("retry-after")) > 0);
+    }
+  }
+  assert.equal(status, 429);
 });
