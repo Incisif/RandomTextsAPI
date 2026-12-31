@@ -160,20 +160,30 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
     checkAdmin,
     async (req: Request, res: Response) => {
       const { id } = req.params;
-      const updatedFields = req.body; // Prend tous les champs fournis dans le body
+      // The password only goes to Firebase Auth, never to Firestore.
+      const { password, ...updatedFields } = req.body;
 
       try {
+        const userRef = db.collection("users").doc(id);
+        const user = await userRef.get();
+        if (!user.exists) {
+          res.status(404).send("User not found");
+          return;
+        }
+
         // Mise à jour de l'utilisateur dans Firebase (pour les champs pris en charge)
-        if (updatedFields.password || updatedFields.email) {
+        if (password || updatedFields.email) {
           const updateData: admin.auth.UpdateRequest = {};
-          if (updatedFields.password)
-            updateData.password = updatedFields.password;
+          if (password) updateData.password = password;
           if (updatedFields.email) updateData.email = updatedFields.email;
-          await admin.auth().updateUser(id, updateData);
+          // The document ID is not the Firebase Auth uid.
+          await admin.auth().updateUser(user.data()?.uid, updateData);
         }
 
         // Mise à jour des champs supplémentaires dans Firestore
-        await db.collection("users").doc(id).update(updatedFields);
+        if (Object.keys(updatedFields).length > 0) {
+          await userRef.update(updatedFields);
+        }
 
         res.status(200).send("User updated successfully");
       } catch (error: unknown) {

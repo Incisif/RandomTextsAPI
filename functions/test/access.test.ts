@@ -28,6 +28,7 @@ const STATS = {
 
 let users: Doc[];
 let updates: Doc[];
+let authUpdates: { uid: string; data: Doc }[];
 let server: Server;
 let baseUrl: string;
 
@@ -45,6 +46,13 @@ const db = {
         return { empty: docs.length === 0, docs };
       },
     }),
+    doc: (id: string) => ({
+      get: async () => {
+        const user = users.find((user) => `${user.uid}-doc` === id);
+        return { exists: user !== undefined, data: () => user };
+      },
+      update: async (data: Doc) => void updates.push(data),
+    }),
     add: async (data: Doc) => {
       users.push(data);
       return { id: "new-doc" };
@@ -60,6 +68,10 @@ before(async () => {
     return TOKENS[token];
   };
   auth.createUser = async () => ({ uid: "standard-uid" });
+  auth.updateUser = async (uid: string, data: Doc) => {
+    if (!users.some((user) => user.uid === uid)) throw new Error("no user");
+    authUpdates.push({ uid, data });
+  };
 
   const app = createApp(db);
   await new Promise<void>((resolve) => {
@@ -72,6 +84,7 @@ after(() => server.close());
 
 beforeEach(() => {
   updates = [];
+  authUpdates = [];
   users = [
     { ...TOKENS.alice, role: "user", sessionStats: [STATS] },
     { ...TOKENS.bob, role: "user" },
@@ -265,6 +278,42 @@ test("createUser standard: stays public, 409 on duplicates", async () => {
   assert.equal(users[2].uid, "standard-uid");
   const duplicate = await call("POST", "/user/createUser", undefined, body);
   assert.equal(duplicate.status, 409);
+});
+
+const patchAlice = (body: Doc, token = "admin", doc = "alice-uid-doc") =>
+  call("PATCH", `/user/updateUser/${doc}`, `Bearer ${token}`, body);
+
+test("updateUser: the password goes to Auth, never to Firestore", async () => {
+  const res = await patchAlice({ password: "test-password", firstName: "Al" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(authUpdates, [
+    { uid: "alice-uid", data: { password: "test-password" } },
+  ]);
+  assert.deepEqual(updates, [{ firstName: "Al" }]);
+});
+
+test("updateUser: a password alone leaves Firestore untouched", async () => {
+  assert.equal((await patchAlice({ password: "test-password" })).status, 200);
+  assert.equal((await patchAlice({ password: "" })).status, 200);
+  assert.equal(authUpdates.length, 1);
+  assert.equal(updates.length, 0);
+});
+
+test("updateUser: the email is updated in Auth and Firestore", async () => {
+  const res = await patchAlice({ email: "alice2@example.com" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(authUpdates, [
+    { uid: "alice-uid", data: { email: "alice2@example.com" } },
+  ]);
+  assert.deepEqual(updates, [{ email: "alice2@example.com" }]);
+});
+
+test("updateUser: 403 for non admins, 404 for unknown users", async () => {
+  const body = { password: "test-password" };
+  assert.equal((await patchAlice(body, "alice")).status, 403);
+  assert.equal((await patchAlice(body, "admin", "unknown")).status, 404);
+  assert.equal(authUpdates.length, 0);
+  assert.equal(updates.length, 0);
 });
 
 test("admin routes: accept the token raw or with Bearer", async () => {
