@@ -1,18 +1,17 @@
-import { Request, Response, NextFunction } from "express";
+import { Response, NextFunction } from "express";
 import * as admin from "firebase-admin";
+import { AuthenticatedRequest } from "./auth";
 
-interface AuthenticatedRequest extends Request {
-  user?: admin.auth.DecodedIdToken;
-}
 /**
  * Verifies the Firebase ID token in the Authorization header of the request.
+ * The token may be sent raw or prefixed with "Bearer ".
  * @async
  * @param {AuthenticatedRequest} req - The authenticated request object.
  * @throws {Error}If the ID token fails.
  * @return {Promise<void>}
  */
 async function verifyToken(req: AuthenticatedRequest) {
-  const idToken = req.headers.authorization;
+  const idToken = req.headers.authorization?.replace(/^Bearer +/i, "");
   const decodedToken = await admin.auth().verifyIdToken(idToken as string);
   req.user = decodedToken;
 }
