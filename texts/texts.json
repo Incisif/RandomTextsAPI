@@ -1,0 +1,275 @@
+[
+  {
+    "id": "la-mer",
+    "title": "La mer",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "mer vague plage sable sel port bateau voile marin phare algue crabe moule requin dauphin poisson filet ancre quai digue vent coquillage baie rocher falaise horizon soleil corail courant rame barque mousse large mouette nageur bassin lagune archipel tortue"
+  },
+  {
+    "id": "la-cuisine",
+    "title": "La cuisine",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "four poivre sel sucre farine beurre pain soupe sauce tarte oignon tomate carotte riz lait fromage citron basilic ail louche couteau fourchette assiette bol casserole couvercle balance recette plat dessert vanille chocolat cannelle huile vinaigre moutarde torchon tablier"
+  },
+  {
+    "id": "le-jardin",
+    "title": "Le jardin",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "arbre fleur rose tulipe herbe pelle arrosoir graine terre tige feuille racine haie banc portail abeille papillon escargot merle ver fourmi gazon brouette gant pot terreau muguet lilas lavande tournesol salade radis courge haricot persil menthe sentier ombre"
+  },
+  {
+    "id": "la-maison",
+    "title": "La maison",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "porte mur toit salon cuisine chambre couloir escalier cave grenier lampe tapis table chaise fauteuil armoire tiroir miroir rideau coussin lit drap couverture horloge bougie vase cadre radiateur placard lavabo douche balcon volet tuile brique garage sonnette"
+  },
+  {
+    "id": "l-ecole",
+    "title": "L'école",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "classe cahier livre stylo crayon gomme trousse cartable tableau craie bureau dessin page mot phrase calcul histoire science lecture professeur cour ballon copain cantine cloche carte globe compas feutre colle ciseaux papier classeur agenda exercice note question"
+  },
+  {
+    "id": "la-ville",
+    "title": "La ville",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "rue place pont bus tram taxi trottoir immeuble boutique boulanger pharmacie banque mairie gare feu passage kiosque fontaine parc statue affiche vitrine passant foule klaxon chantier grue tour quartier avenue carrefour parking terrasse restaurant stade piscine"
+  },
+  {
+    "id": "les-animaux",
+    "title": "Les animaux",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "chat chien cheval vache mouton cochon lapin renard loup ours cerf sanglier hibou canard poule coq dindon souris rat tortue serpent lion tigre girafe singe panda chameau kangourou koala grenouille aigle pigeon corbeau cygne loutre castor blaireau phoque baleine"
+  },
+  {
+    "id": "le-corps-humain",
+    "title": "Le corps humain",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "bras main doigt jambe genou pied cheville ventre dos cou visage front joue bouche nez oreille cheveux langue dent menton nuque coude poignet pouce ongle hanche cuisse mollet talon orteil peau muscle sang poumon cerveau estomac foie rein cil sourcil paume barbe voix"
+  },
+  {
+    "id": "les-vacances",
+    "title": "Les vacances",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "valise billet train avion passeport plage montagne camping tente sac chapeau lunettes maillot serviette parasol glace carte photo souvenir voyage route voiture piscine sieste repos soleil ami barbecue balade lac visite guide village jeu ballon sandales gourde"
+  },
+  {
+    "id": "le-temps-qu-il-fait",
+    "title": "Le temps qu'il fait",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "soleil pluie neige vent orage nuage gel brume printemps automne hiver froid chaud averse givre tonnerre brouillard flocon ciel ombre parapluie manteau bonnet gant botte glace saison chaleur foudre rafale tornade cyclone canicule goutte flaque verglas matin soir"
+  },
+  {
+    "id": "les-metiers",
+    "title": "Les métiers",
+    "difficulty": "easy",
+    "language": "fr",
+    "content": "facteur boulanger pompier avocat juge vendeur coiffeur peintre plombier jardinier cuisinier serveur acteur chanteur danseur pilote marin docteur dentiste infirmier professeur banquier boucher fermier soldat policier chauffeur libraire horloger architecte notaire berger"
+  },
+  {
+    "id": "un-ete-memorable",
+    "title": "Un été mémorable",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "L'été dernier, nous sommes allés à la plage. C'était une journée ensoleillée et la mer était calme. Nous avons construit des châteaux de sable, nagé, puis joué au volley-ball. Le soir, autour d'un feu de camp, nous avons chanté de vieilles chansons. Le lendemain, il a plu. Quelle importance ? Nous avons visité un petit musée et appris l'histoire du port. En sortant, le ciel s'était dégagé : le coucher de soleil était magnifique."
+  },
+  {
+    "id": "le-train-du-matin",
+    "title": "Le train du matin",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Chaque matin, Nadia prend le même train. Elle s'assoit près de la fenêtre et regarde la ville se réveiller. Les lumières s'allument une à une, les volets s'ouvrent, un chien traverse le quai. En face d'elle, un homme lit toujours le même journal. Ils ne se sont jamais parlé. Ce matin, pourtant, il a levé les yeux et lui a souri : son journal était à l'envers ! Nadia a éclaté de rire. Demain, c'est décidé, elle lui dira bonjour."
+  },
+  {
+    "id": "la-recette-de-ma-grand-mere",
+    "title": "La recette de ma grand-mère",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Ma grand-mère n'écrivait jamais ses recettes. Elle ajoutait un peu de farine, goûtait, puis hochait la tête. Combien de sucre ? Assez, répondait-elle. J'ai essayé de refaire son gâteau aux pommes des dizaines de fois. Trop léger, trop cuit, trop sucré : il manquait toujours quelque chose. Hier, j'ai enfin compris. Elle laissait les pommes épluchées reposer avec le citron pendant qu'elle nous racontait une histoire. Le secret, c'était le temps."
+  },
+  {
+    "id": "le-chat-du-voisin",
+    "title": "Le chat du voisin",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Le chat du voisin vient chez nous tous les après-midi. Il entre par la fenêtre de la cuisine, fait le tour des pièces et choisit toujours le fauteuil le plus confortable. Nous avons essayé de le renvoyer chez lui, sans succès. Un jour, j'ai demandé au voisin s'il ne lui manquait pas trop. Il m'a regardé, étonné : il croyait que c'était le nôtre ! Depuis, personne ne sait à qui appartient ce chat. Lui, visiblement, s'en moque."
+  },
+  {
+    "id": "la-panne-de-courant",
+    "title": "La panne de courant",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Hier soir, toute la rue s'est retrouvée dans le noir. Plus de télévision, plus d'ordinateur, plus de musique. Au début, chacun a râlé dans son coin. Puis mon père a trouvé des bougies, et ma cousine a sorti un vieux jeu de cartes. Nous avons joué, triché un peu, et beaucoup ri. Quand la lumière est revenue, personne n'a bougé. Et si on éteignait tout ? a proposé ma mère. La partie a continué jusqu'à minuit, à la lueur des bougies."
+  },
+  {
+    "id": "le-premier-jour",
+    "title": "Le premier jour",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Pour son premier jour de travail, Karim est arrivé une heure en avance. Il a fait trois fois le tour du bâtiment, vérifié sa cravate et répété son prénom à voix basse. Pourquoi était-il si nerveux ? Devant l'accueil, une femme attendait aussi, un dossier serré contre elle. C'est votre premier jour ? a-t-elle demandé. Il a hoché la tête. Elle a soupiré, soulagée : c'était le sien également. Ils sont entrés ensemble, et la journée a paru bien plus simple."
+  },
+  {
+    "id": "la-vieille-bibliotheque",
+    "title": "La vieille bibliothèque",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Au bout de la rue se cache une bibliothèque que presque personne ne connaît. Le parquet grince, les étagères montent jusqu'au plafond et l'air sent le papier. La bibliothécaire ne demande jamais ce que vous cherchez : elle vous observe, réfléchit, puis disparaît entre les rayons. Elle revient toujours avec un seul livre. Comment fait-elle ? Je l'ignore. La dernière fois, elle m'a tendu un roman policier. Je l'ai terminé dans la nuit, sans voir les heures passer."
+  },
+  {
+    "id": "un-dimanche-a-velo",
+    "title": "Un dimanche à vélo",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Dimanche, nous sommes partis à vélo sans regarder la carte. La route longeait la rivière, puis montait doucement entre les vignes. Après une heure, il a fallu se rendre à l'évidence : nous étions perdus. Un agriculteur nous a indiqué un raccourci, à travers les champs. Quel raccourci ! De la boue, des ronces et une clôture à escalader. Nous sommes rentrés épuisés, couverts de terre, mais très fiers. La prochaine fois, nous prendrons peut-être la carte."
+  },
+  {
+    "id": "le-marche-du-samedi",
+    "title": "Le marché du samedi",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "Le samedi, la place du village change de visage. Dès l'aube, les marchands installent leurs étals et déchargent les caisses de légumes. On entend des rires, des prix lancés à la volée, le bruit des pièces dans les boîtes. Vous goûtez un morceau de fromage ? demande une dame en tablier. Difficile de refuser. On était venu pour une salade ; on repart avec du pain, des pêches et un bouquet. Vers midi, tout disparaît, et la place retrouve son silence."
+  },
+  {
+    "id": "la-bouteille-a-la-mer",
+    "title": "La bouteille à la mer",
+    "difficulty": "medium",
+    "language": "fr",
+    "content": "En marchant sur la plage, Léo a trouvé une bouteille fermée par un bouchon de cire. Dedans, il y avait une feuille roulée, presque effacée par le soleil. Que disait-elle ? Il a fallu une loupe et beaucoup de patience pour déchiffrer les premiers mots. Ce n'était ni un trésor, ni un appel au secours : une petite fille demandait simplement à quoi ressemblait la mer de l'autre côté. Léo a pris un stylo, une feuille neuve, et il a commencé à répondre."
+  },
+  {
+    "id": "les-eclairs",
+    "title": "Les éclairs",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En 2021, des chercheurs américains ont publié une découverte surprenante : les éclairs aident à nettoyer l'atmosphère. Leur avion avait traversé des orages en 2012, au-dessus du Colorado et de l'Oklahoma. Les mesures ont montré que la foudre fabrique de grandes quantités de radicaux hydroxyle (OH) et hydroperoxyle (HO2). Ces molécules réagissent avec certains gaz, dont le méthane, et contribuent à les éliminer. Même des décharges trop faibles pour être vues en produisent. Selon les auteurs, les orages pourraient assurer de 2 à 16 % de ce nettoyage naturel ; le chiffre reste très incertain.",
+    "sources": [
+      "https://www.psu.edu/news/research/story/lightning-and-subvisible-discharges-produce-molecules-clean-atmosphere"
+    ]
+  },
+  {
+    "id": "le-calendrier-republicain",
+    "title": "Le calendrier républicain",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En octobre 1793, la Convention adopte un nouveau calendrier pour rompre avec l'Ancien Régime. L'année compte 12 mois de 30 jours, divisés en 3 décades de 10 jours. Il reste alors 5 ou 6 jours, dits \"complémentaires\", placés à la fin de l'année. Les mois portent des noms inspirés des saisons : brumaire évoque la brume, nivôse la neige, floréal les fleurs. Le repos ne revient plus que tous les 10 jours, ce qui ne plaît pas à tout le monde. Napoléon supprime ce calendrier le 1er janvier 1806. Il réapparaît pourtant quelques jours en mai 1871, pendant la Commune de Paris.",
+    "sources": [
+      "https://www.napoleon.org/histoire-des-2-empires/calendrier-republicain"
+    ]
+  },
+  {
+    "id": "l-histoire-de-l-arobase",
+    "title": "L'histoire de l'arobase",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En 1971, l'ingénieur Ray Tomlinson met au point l'envoi de messages entre 2 ordinateurs reliés par le réseau ARPANET. Il lui faut un signe pour séparer le nom de la personne de celui de la machine. Il choisit @, peu utilisé en informatique à l'époque : le risque de confusion est donc faible. En anglais, ce signe se lit \"at\", c'est-à-dire \"chez\" ; il servait surtout à indiquer un prix unitaire (10 articles @ 1,95 dollar). L'adresse devient ainsi une petite phrase : telle personne, chez telle machine. Quant au premier message, Tomlinson a avoué l'avoir oublié.",
+    "sources": [
+      "https://www.npr.org/2009/11/15/120364591/the-man-who-made-you-put-away-your-pen",
+      "https://en.wikipedia.org/wiki/Ray_Tomlinson"
+    ]
+  },
+  {
+    "id": "la-tour-eiffel",
+    "title": "La tour Eiffel",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "Construite pour l'Exposition universelle de 1889, la tour Eiffel ne devait rester debout que 20 ans. Des artistes célèbres avaient protesté contre cette tour \"inutile et monstrueuse\". Gustave Eiffel l'a sauvée en la rendant utile : elle a servi aux mesures du vent, puis à la radio. Aujourd'hui, elle pèse environ 10 100 tonnes et compte 1 665 marches jusqu'au sommet (les visiteurs ne peuvent pas toutes les monter). L'été, la chaleur dilate le métal : la tour grandit alors de quelques centimètres. Elle accueille près de 7 millions de personnes par an.",
+    "sources": [
+      "https://sete.toureiffel.paris/sites/default/files/2024-07/TOUR%20EIFFEL%20-%20DOSSIER%20DE%20PRESSE%20JUILLET%202024.pdf"
+    ]
+  },
+  {
+    "id": "chateaubriand-et-hugo",
+    "title": "Chateaubriand et Hugo",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "Deux géants de la littérature française reposent dans des lieux très différents. Chateaubriand, l'auteur de \"René\" et d'\"Atala\", est mort en 1848. Son tombeau se trouve sur le Grand Bé, un îlot face à Saint-Malo (Bretagne). Aucun nom n'y est gravé, et l'on s'y rend à pied seulement à marée basse. Il en avait fait la demande dès 1828, soit 20 ans plus tôt. Victor Hugo, l'auteur des \"Misérables\", est mort en 1885. Après des funérailles nationales suivies par une foule immense, il a été conduit au Panthéon, à Paris. D'un côté, la mer et le silence ; de l'autre, les honneurs de la République.",
+    "sources": [
+      "https://wikiwand.com/fr/articles/Tombeau_de_Chateaubriand"
+    ]
+  },
+  {
+    "id": "le-tutoiement",
+    "title": "Le tutoiement",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "Pendant la Révolution française, dire \"vous\" devient suspect : ce mot rappelle les privilèges de l'Ancien Régime. Des sociétés populaires demandent alors que tous les citoyens se tutoient, au nom de l'égalité. En novembre 1793 (an II), la Convention examine la question, mais elle refuse d'en faire une loi. Chacun reste libre de choisir. Le tutoiement se répand malgré tout dans les clubs, les sections et une partie des administrations. La mode ne dure pas : après la chute de Robespierre, en juillet 1794, le \"vous\" revient peu à peu dans les conversations.",
+    "sources": [
+      "https://laviedesidees.fr/A-tu-et-a-toi.html"
+    ]
+  },
+  {
+    "id": "le-papillon-et-le-bug",
+    "title": "Le papillon et le bug",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "Le 9 septembre 1947, l'ordinateur Mark II de l'université Harvard tombe en panne. En l'ouvrant, l'équipe découvre un papillon de nuit coincé dans un relais (le numéro 70 du panneau F). L'insecte est collé dans le journal de bord, avec cette note : \"premier cas réel de bug trouvé\". La plaisanterie fait sourire, car le mot existait déjà : les ingénieurs américains appelaient \"bugs\" les petits défauts des machines bien avant les ordinateurs. Grace Hopper, qui faisait partie de l'équipe, a souvent raconté cette histoire. Le carnet est aujourd'hui conservé dans un musée, à Washington.",
+    "sources": [
+      "https://www.si.edu/object/log-book-computer-bug:nmah_334663",
+      "https://www.computerhistory.org/tdih/September/9/"
+    ]
+  },
+  {
+    "id": "l-histoire-du-metre",
+    "title": "L'histoire du mètre",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En 1791, l'Académie des sciences propose une unité de longueur valable pour tous : le mètre. Il doit mesurer la dix-millionième partie du quart d'un méridien terrestre. Pour le calculer, Delambre et Méchain mesurent l'arc entre Dunkerque et Barcelone ; leur travail dure environ 7 ans. Un mètre en platine est adopté en 1799. On sait aujourd'hui qu'il était trop court d'environ 0,2 millimètre ! Depuis 1983, la définition ne dépend plus de la Terre, mais de la lumière : un mètre est la distance qu'elle parcourt dans le vide en 1/299 792 458 de seconde.",
+    "sources": [
+      "https://www.larousse.fr/encyclopedie/divers/m%C3%A8tre/69848",
+      "https://en.wikipedia.org/wiki/History_of_the_metre"
+    ]
+  },
+  {
+    "id": "alan-turing",
+    "title": "Alan Turing",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En 1936, le mathématicien britannique Alan Turing imagine une machine théorique capable d'exécuter n'importe quel calcul décrit étape par étape. Cette \"machine de Turing\" est l'une des bases de l'informatique. Pendant la Seconde Guerre mondiale, il travaille à Bletchley Park, où il aide à déchiffrer les messages codés allemands (notamment ceux de la machine Enigma). En 1952, il est condamné en raison de son homosexualité ; il meurt en 1954, à 41 ans. La reine Elizabeth II le gracie en 2013, à titre posthume. Depuis 2021, son portrait figure sur le billet de 50 livres.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Alan_Turing"
+    ]
+  },
+  {
+    "id": "creeper-le-premier-ver",
+    "title": "Creeper, le premier ver",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En 1971, un étrange message s'affiche sur des ordinateurs reliés au réseau ARPANET : \"Je suis le Creeper, attrape-moi si tu peux !\" Ce programme, écrit par Bob Thomas, passe d'une machine à l'autre. Il ne cherche pas à nuire ; c'est une simple expérience, limitée à 28 ordinateurs au maximum. Ray Tomlinson en écrit ensuite une version qui se recopie, souvent considérée comme le premier ver informatique. En 1972, il crée aussi Reaper, un programme chargé de trouver Creeper et de l'effacer. On le présente parfois comme le premier antivirus.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Creeper_and_Reaper",
+      "https://isc.sans.edu/diary/27208"
+    ]
+  },
+  {
+    "id": "un-diamant-de-cacahuete",
+    "title": "Un diamant de cacahuète",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "Peut-on fabriquer un diamant avec du beurre de cacahuète ? Dans un laboratoire de Bayreuth (Allemagne), le géologue Dan Frost étudie ce qui se passe à des centaines de kilomètres sous nos pieds. Pour cela, il soumet des matériaux à des pressions énormes. Comme le diamant est fait de carbone, il a essayé avec un aliment qui en contient : du beurre de cacahuète. Des diamants se sont bien formés, mais l'hydrogène libéré a détruit l'expérience. La méthode est aussi très lente : il faudrait des semaines pour obtenir une pierre de 2 ou 3 millimètres. L'histoire, racontée en 2014, a fait le tour du monde.",
+    "sources": [
+      "https://www.mentalfloss.com/article/60004/scientist-turns-peanut-butter-diamonds",
+      "https://www.sciencealert.com/scientist-makes-diamonds-out-of-peanut-butter"
+    ]
+  },
+  {
+    "id": "le-genome-humain",
+    "title": "Le génome humain",
+    "difficulty": "hard",
+    "language": "fr",
+    "content": "En mars 2022, une équipe internationale publie la première séquence vraiment complète d'un génome humain : environ 3,055 milliards de paires de bases. En 2003, on avait déjà annoncé la fin du projet, mais près de 8 % du texte manquait. Ces passages étaient très répétitifs, un peu comme un puzzle dont toutes les pièces seraient bleues. De nouvelles machines, capables de lire de longs morceaux d'ADN, ont permis de les remettre dans l'ordre. Les chercheurs peuvent enfin étudier les centromères (le centre des chromosomes), qui jouent un rôle clé quand une cellule se divise.",
+    "sources": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9186530/",
+      "https://news.berkeley.edu/2022/03/31/now-fully-complete-human-genome-reveals-new-secrets/"
+    ]
+  }
+]

@@ -16,3 +16,6 @@ logs/
 
 # Build output
 dist/
+
+# Sauvegardes faites par texts/sync.js
+texts/backups/
