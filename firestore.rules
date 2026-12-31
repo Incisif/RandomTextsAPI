@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // No direct access. Clients go through the API, whose service account
+    // is not subject to these rules.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
