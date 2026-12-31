@@ -1,5 +1,5 @@
 import { Response, NextFunction } from "express";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
 import { AuthenticatedRequest } from "./auth";
 
 /**
@@ -12,7 +12,7 @@ import { AuthenticatedRequest } from "./auth";
  */
 async function verifyToken(req: AuthenticatedRequest) {
   const idToken = req.headers.authorization?.replace(/^Bearer +/i, "");
-  const decodedToken = await admin.auth().verifyIdToken(idToken as string);
+  const decodedToken = await getAuth().verifyIdToken(idToken as string);
   req.user = decodedToken;
 }
 

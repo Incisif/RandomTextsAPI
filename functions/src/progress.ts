@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import { DocumentData, Firestore } from "firebase-admin/firestore";
 
 /** Correct on the first try, then missed, for each character. */
 type KeyCounts = Record<string, [number, number]>;
@@ -153,7 +153,7 @@ const toDocument = ({ sessions, ...rest }: Progress) => {
   return { ...rest, sessions: text };
 };
 
-const fromDocument = (data?: admin.firestore.DocumentData): Progress =>
+const fromDocument = (data?: DocumentData): Progress =>
   data
     ? {
       stars: data.stars,
@@ -165,17 +165,17 @@ const fromDocument = (data?: admin.firestore.DocumentData): Progress =>
     : EMPTY_PROGRESS;
 
 /** One document per user, whose ID is the Firebase Auth uid. */
-export const progressRef = (db: admin.firestore.Firestore, uid: string) =>
+export const progressRef = (db: Firestore, uid: string) =>
   db.collection("progress").doc(uid);
 
 export const readProgress = async (
-  db: admin.firestore.Firestore,
+  db: Firestore,
   uid: string
 ): Promise<Progress> =>
   fromDocument((await progressRef(db, uid).get()).data());
 
 export const addProgress = (
-  db: admin.firestore.Firestore,
+  db: Firestore,
   uid: string,
   sent: Progress
 ): Promise<void> =>

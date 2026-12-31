@@ -1,6 +1,7 @@
 /* eslint-disable new-cap */
 import { NextFunction, Request, Response, Router } from "express";
-import * as admin from "firebase-admin";
+import { UpdateRequest, getAuth } from "firebase-admin/auth";
+import { FieldValue, Firestore } from "firebase-admin/firestore";
 import { checkAdmin } from "./checkAdmin";
 import {
   AuthenticatedRequest,
@@ -11,35 +12,33 @@ import {
 import {
   addProgress,
   parseProgress,
-  progressRef,
   readProgress,
 } from "./progress";
 import { parseSessionStats } from "./sessionStats";
+import { deleteAccount } from "./deleteAccount";
+import { findInvalidField, limitCalls } from "./signUp";
 
-const createUserRoutes = (db: admin.firestore.Firestore) => {
+const createUserRoutes = (db: Firestore) => {
   const router = Router();
 
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  // Middleware for validating user fields
-  const validateUserFields = (req: Request, res: Response, next: Function) => {
-    const { email, firstName, lastName, password, signInMethod } = req.body;
-
-    const missingFields: string[] = [];
-
-    if (!email) missingFields.push("email");
-    if (!firstName) missingFields.push("firstName");
-    if (!lastName) missingFields.push("lastName");
-    if (signInMethod === "standard" && !password)
-      missingFields.push("password");
-
-    if (missingFields.length > 0) {
-      return res
-        .status(400)
-        .send(`Missing fields: ${missingFields.join(", ")}`);
+  const validateUserFields = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    const invalidField = findInvalidField(req.body);
+    if (invalidField) {
+      res.status(400).send(`Invalid field: ${invalidField}`);
+      return;
     }
-
-    return next();
+    next();
   };
+
+  const limitSignUps = limitCalls({
+    windowMs: 60 * 60 * 1000,
+    perIp: 40,
+    total: 100,
+  });
 
   // Google accounts already exist in Firebase Auth: the caller must prove it
   // owns the account, and uid and email come from the token, not the body.
@@ -66,6 +65,7 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
     "/createUser",
     authenticateGoogleSignUp,
     validateUserFields,
+    limitSignUps,
     async (req: Request, res: Response) => {
       const {
         email,
@@ -90,32 +90,39 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
 
         if (signInMethod === "standard") {
           //User created with email and password
-          const userRecord = await admin.auth().createUser({
+          const userRecord = await getAuth().createUser({
             email,
             password,
             displayName: `${firstName} ${lastName}`,
           });
 
           // Store additional details in Firestore
-          const user = await db.collection("users").add({
-            uid: userRecord.uid,
-            email,
-            firstName,
-            lastName,
-            profilePictureUrl: profilePictureUrl || null,
-            role: "user",
-            sessionStats: [],
-          });
-
-          return res.status(201).send(`User created with ID: ${user.id}`);
+          try {
+            const user = await db.collection("users").add({
+              uid: userRecord.uid,
+              email,
+              firstName,
+              lastName,
+              profilePictureUrl: profilePictureUrl || null,
+              role: "user",
+              sessionStats: [],
+            });
+            return res.status(201).send(`User created with ID: ${user.id}`);
+          } catch (error) {
+            // Without its document the account would be unusable, and its
+            // email taken for good.
+            await getAuth().deleteUser(userRecord.uid);
+            throw error;
+          }
         } else if (signInMethod === "google") {
           // Utilisateur déjà créé via Google SignIn
           // Enregistrer les détails dans Firestore
           const user = await db.collection("users").add({
             uid,
             email,
-            firstName,
-            lastName,
+            // Firestore refuses undefined values.
+            firstName: firstName || null,
+            lastName: lastName || null,
             profilePictureUrl: profilePictureUrl || null,
             role: "user",
             // Ajouter d'autres champs si nécessaire
@@ -127,11 +134,15 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
           return res.status(400).send("Invalid sign-in method");
         }
       } catch (error) {
-        if (error instanceof Error) {
-          return res.status(400).send(error.message);
-        } else {
-          return res.status(400).send("An unknown error occurred");
+        const code = (error as { code?: string }).code;
+        if (code === "auth/email-already-exists") {
+          return res.status(409).send("User already exists");
         }
+        if (code === "auth/invalid-email") {
+          return res.status(400).send("Invalid field: email");
+        }
+        console.error("createUser failed", error);
+        return res.status(500).send("Sign-up failed");
       }
     }
   );
@@ -179,11 +190,11 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
 
         // Mise à jour de l'utilisateur dans Firebase (pour les champs pris en charge)
         if (password || updatedFields.email) {
-          const updateData: admin.auth.UpdateRequest = {};
+          const updateData: UpdateRequest = {};
           if (password) updateData.password = password;
           if (updatedFields.email) updateData.email = updatedFields.email;
           // The document ID is not the Firebase Auth uid.
-          await admin.auth().updateUser(user.data()?.uid, updateData);
+          await getAuth().updateUser(user.data()?.uid, updateData);
         }
 
         // Mise à jour des champs supplémentaires dans Firestore
@@ -211,17 +222,30 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
 
       try {
         const userRef = db.collection("users").doc(id);
-        // The document ID is not the uid, which identifies the progress.
+        // The document ID is not the uid, which identifies everything else.
         const uid = (await userRef.get()).data()?.uid;
-        if (uid) await progressRef(db, uid).delete();
+        if (uid) await deleteAccount(db, uid);
         await userRef.delete();
         res.status(200).send("User deleted successfully");
       } catch (error: unknown) {
-        if (error instanceof Error) {
-          res.status(400).send(error.message);
-        } else {
-          res.status(400).send("An unknown error occurred");
-        }
+        console.error("deleteUser failed", error);
+        res.status(500).send("Deletion failed");
+      }
+    }
+  );
+
+  // Users delete their own account
+  router.delete(
+    "/account/:uid",
+    requireAuth,
+    requireSameUid,
+    async (req: Request, res: Response) => {
+      try {
+        await deleteAccount(db, req.params.uid);
+        res.status(204).send();
+      } catch (error: unknown) {
+        console.error("deleteAccount failed", error);
+        res.status(500).send("Deletion failed");
       }
     }
   );
@@ -273,7 +297,7 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
         const userDocRef = querySnapshot.docs[0].ref;
 
         await userDocRef.update({
-          sessionStats: admin.firestore.FieldValue.arrayUnion(sessionStats),
+          sessionStats: FieldValue.arrayUnion(sessionStats),
         });
 
         res.status(200).json({ message: "Session stats updated successfully" });

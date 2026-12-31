@@ -1,9 +1,9 @@
 /* eslint-disable new-cap */
 import { Request, Response, Router } from "express";
-import * as admin from "firebase-admin";
+import { Firestore } from "firebase-admin/firestore";
 import { checkAdmin } from "./checkAdmin";
 
-const createTextRoutes = (db: admin.firestore.Firestore) => {
+const createTextRoutes = (db: Firestore) => {
   const router = Router();
 
   // Get all texts

@@ -1,12 +1,16 @@
 import express, { Express, Request, Response } from "express";
-import * as admin from "firebase-admin";
+import { Firestore } from "firebase-admin/firestore";
 import createTextRoutes from "./textRoutes";
 import createUserRoutes from "./userRoutes";
 import cors from "cors";
 
-const createApp = (db: admin.firestore.Firestore): Express => {
+const createApp = (db: Firestore): Express => {
   // Initialize Express app
   const app = express();
+  app.disable("x-powered-by");
+  // Google's front end appends the caller's address to X-Forwarded-For: only
+  // that last entry can be trusted, callers can write the others.
+  app.set("trust proxy", 1);
   const corsOptions = {
     origin: ["https://www.fastype.desem.dev", "https://fastype.desem.dev"],
     optionsSuccessStatus: 200,
@@ -17,9 +21,6 @@ const createApp = (db: admin.firestore.Firestore): Express => {
 
   // Middleware for parsing JSON
   app.use(express.json({ limit: "1mb" }));
-
-  // Middleware for serving static files
-  app.use(express.static("public"));
 
   // API root endpoint
   app.get("/", (req: Request, res: Response) => {
