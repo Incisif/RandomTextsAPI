@@ -27,14 +27,26 @@ const STATS = {
 };
 
 let users: Doc[];
+let progress: Record<string, Doc>;
 let updates: Doc[];
 let authUpdates: { uid: string; data: Doc }[];
 let server: Server;
 let baseUrl: string;
 
+const progressDoc = (uid: string) => ({
+  get: async () => ({ data: () => progress[uid] }),
+  set: (data: Doc) => void (progress[uid] = data),
+  delete: async () => void delete progress[uid],
+});
+
 // Only what the routes use of Firestore; nothing reaches the network.
 const db = {
-  collection: () => ({
+  runTransaction: (run: (transaction: unknown) => Promise<void>) =>
+    run({
+      get: (ref: ReturnType<typeof progressDoc>) => ref.get(),
+      set: (ref: ReturnType<typeof progressDoc>, data: Doc) => ref.set(data),
+    }),
+  collection: (name: string) => name === "progress" ? { doc: progressDoc } : ({
     where: (field: string, _op: string, value: unknown) => ({
       get: async () => {
         const docs = users
@@ -52,6 +64,9 @@ const db = {
         return { exists: user !== undefined, data: () => user };
       },
       update: async (data: Doc) => void updates.push(data),
+      delete: async () => {
+        users = users.filter((user) => `${user.uid}-doc` !== id);
+      },
     }),
     add: async (data: Doc) => {
       users.push(data);
@@ -83,6 +98,7 @@ before(async () => {
 after(() => server.close());
 
 beforeEach(() => {
+  progress = {};
   updates = [];
   authUpdates = [];
   users = [
@@ -116,6 +132,8 @@ const protectedRoutes: [string, string, unknown?][] = [
   ["GET", "/user/getSessionStats/alice-uid"],
   ["PUT", "/user/updateSessionStats/alice-uid", { sessionStats: STATS }],
   ["GET", "/user/userExists/alice@example.com"],
+  ["GET", "/user/progress/alice-uid"],
+  ["PUT", "/user/progress/alice-uid", { stars: {} }],
 ];
 
 for (const [method, path, body] of protectedRoutes) {
@@ -125,12 +143,14 @@ for (const [method, path, body] of protectedRoutes) {
       assert.equal(res.status, 401, `header: ${header}`);
     }
     assert.equal(updates.length, 0);
+    assert.deepEqual(progress, {});
   });
 
   test(`${method} ${path}: 403 with another user's token`, async () => {
     const res = await call(method, path, "Bearer bob", body);
     assert.equal(res.status, 403);
     assert.equal(updates.length, 0);
+    assert.deepEqual(progress, {});
   });
 }
 
@@ -330,4 +350,125 @@ test("admin routes: accept the token raw or with Bearer", async () => {
     const res = await call("POST", "/texte/addText", header, {});
     assert.equal(res.status, status, `header: ${header}`);
   }
+});
+
+const SESSION = {
+  date: 1767225600000,
+  lesson: 0,
+  speed: 30,
+  accuracy: 97,
+  seconds: 20,
+  keys: { f: [9, 1], " ": [4, 0] },
+  game: false,
+};
+const PROGRESS = {
+  stars: { 0: 2 },
+  open: 1,
+  from: 0,
+  fromDate: 0,
+  sessions: [SESSION],
+};
+
+const putProgress = (body: unknown) =>
+  call("PUT", "/user/progress/alice-uid", "Bearer alice", body);
+const getProgress = async () => {
+  const res = await call("GET", "/user/progress/alice-uid", "Bearer alice");
+  assert.equal(res.status, 200);
+  return res.json();
+};
+
+test("progress: empty before the first lesson", async () => {
+  assert.deepEqual(await getProgress(), {
+    stars: {},
+    open: 0,
+    from: 0,
+    fromDate: 0,
+    sessions: [],
+  });
+});
+
+test("progress: stores known fields only", async () => {
+  const sent = {
+    ...PROGRESS,
+    role: "admin",
+    sessions: [{ ...SESSION, role: "admin" }],
+  };
+  assert.equal((await putProgress(sent)).status, 200);
+  assert.deepEqual(await getProgress(), PROGRESS);
+});
+
+test("progress: two devices add up, nothing is erased", async () => {
+  const later = { ...SESSION, date: SESSION.date + 1000, lesson: 1 };
+  await putProgress({ ...PROGRESS, stars: { 0: 3, 1: 1 }, open: 2, sessions: [later] });
+  await putProgress({ ...PROGRESS, stars: { 0: 1, 4: 2 }, from: 4, fromDate: 5 });
+  await putProgress({ ...PROGRESS, stars: {}, open: 0, sessions: [SESSION] });
+  assert.deepEqual(await getProgress(), {
+    stars: { 0: 3, 1: 1, 4: 2 },
+    open: 2,
+    from: 4,
+    fromDate: 5,
+    sessions: [SESSION, later],
+  });
+});
+
+test("progress: an invalid session doesn't block the others", async () => {
+  const invalid = [
+    null,
+    { ...SESSION, date: Date.now() + 1e10 },
+    { ...SESSION, lesson: -2 },
+    { ...SESSION, accuracy: 101 },
+    { ...SESSION, speed: "30" },
+    { ...SESSION, game: undefined },
+    { ...SESSION, keys: { f: [1] } },
+    { ...SESSION, keys: { word: [1, 0] } },
+  ];
+  const res = await putProgress({ ...PROGRESS, sessions: [...invalid, SESSION] });
+  assert.equal(res.status, 200);
+  assert.deepEqual((await getProgress()).sessions, [SESSION]);
+});
+
+test("progress: 400 for invalid content", async () => {
+  const invalid: unknown[] = [
+    {},
+    [],
+    { ...PROGRESS, stars: { 0: 4 } },
+    { ...PROGRESS, stars: { role: 1 } },
+    { ...PROGRESS, open: -1 },
+    { ...PROGRESS, from: 1.5 },
+    { ...PROGRESS, fromDate: null },
+    { ...PROGRESS, sessions: "none" },
+  ];
+  for (const body of invalid) {
+    assert.equal((await putProgress(body)).status, 400, JSON.stringify(body));
+  }
+  assert.deepEqual(progress, {});
+});
+
+test("progress: the document stays under the Firestore limit", async () => {
+  const keys = Object.fromEntries(
+    Array.from({ length: 100 }, (_, i) => [String.fromCharCode(200 + i), [99, 9]])
+  );
+  for (let part = 0; part < 5; part++) {
+    const sessions = Array.from({ length: 300 }, (_, i) => ({
+      ...SESSION,
+      date: SESSION.date + part * 300 + i,
+      keys,
+    }));
+    assert.equal((await putProgress({ ...PROGRESS, sessions })).status, 200);
+  }
+  assert.ok(Buffer.byteLength(progress["alice-uid"].sessions) <= 900000);
+  const { sessions } = await getProgress();
+  assert.equal(sessions[sessions.length - 1].date, SESSION.date + 1499);
+});
+
+test("deleteUser: also deletes the progress", async () => {
+  await putProgress(PROGRESS);
+  const res = await call(
+    "DELETE",
+    "/user/deleteUser/alice-uid-doc",
+    "Bearer admin"
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(progress, {});
+  assert.equal(users.length, 1);
 });

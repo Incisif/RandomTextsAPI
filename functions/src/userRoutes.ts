@@ -8,6 +8,12 @@ import {
   requireSameEmail,
   requireSameUid,
 } from "./auth";
+import {
+  addProgress,
+  parseProgress,
+  progressRef,
+  readProgress,
+} from "./progress";
 import { parseSessionStats } from "./sessionStats";
 
 const createUserRoutes = (db: admin.firestore.Firestore) => {
@@ -204,7 +210,11 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
       const { id } = req.params;
 
       try {
-        await db.collection("users").doc(id).delete();
+        const userRef = db.collection("users").doc(id);
+        // The document ID is not the uid, which identifies the progress.
+        const uid = (await userRef.get()).data()?.uid;
+        if (uid) await progressRef(db, uid).delete();
+        await userRef.delete();
         res.status(200).send("User deleted successfully");
       } catch (error: unknown) {
         if (error instanceof Error) {
@@ -307,7 +317,43 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
       }
     }
   });
-  
+
+  // Progress in the lessons: stars, open lessons and past sessions
+  router.get(
+    "/progress/:uid",
+    requireAuth,
+    requireSameUid,
+    async (req: Request, res: Response) => {
+      try {
+        res.status(200).json(await readProgress(db, req.params.uid));
+      } catch (error) {
+        console.error("Error reading progress:", error);
+        res.status(500).json({ message: "Progress could not be read" });
+      }
+    }
+  );
+
+  // Adds the progress of one device to the account, without erasing anything
+  router.put(
+    "/progress/:uid",
+    requireAuth,
+    requireSameUid,
+    async (req: Request, res: Response) => {
+      const progress = parseProgress(req.body);
+      if (!progress) {
+        res.status(400).json({ message: "Invalid progress" });
+        return;
+      }
+
+      try {
+        await addProgress(db, req.params.uid, progress);
+        res.status(200).json({ message: "Progress saved successfully" });
+      } catch (error) {
+        console.error("Error saving progress:", error);
+        res.status(500).json({ message: "Progress could not be saved" });
+      }
+    }
+  );
 
   return router;
 };
