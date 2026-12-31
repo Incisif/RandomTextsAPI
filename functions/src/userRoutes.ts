@@ -1,7 +1,14 @@
 /* eslint-disable new-cap */
-import { Request, Response, Router } from "express";
+import { NextFunction, Request, Response, Router } from "express";
 import * as admin from "firebase-admin";
 import { checkAdmin } from "./checkAdmin";
+import {
+  AuthenticatedRequest,
+  requireAuth,
+  requireSameEmail,
+  requireSameUid,
+} from "./auth";
+import { parseSessionStats } from "./sessionStats";
 
 const createUserRoutes = (db: admin.firestore.Firestore) => {
   const router = Router();
@@ -28,9 +35,30 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
     return next();
   };
 
+  // Google accounts already exist in Firebase Auth: the caller must prove it
+  // owns the account, and uid and email come from the token, not the body.
+  const authenticateGoogleSignUp = (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    if (req.body.signInMethod !== "google") return next();
+
+    return requireAuth(req, res, () => {
+      if (!req.user?.email) {
+        res.status(403).send("The token has no email");
+        return;
+      }
+      req.body.uid = req.user.uid;
+      req.body.email = req.user.email;
+      next();
+    });
+  };
+
   // Create a new user with mandatory fields and hashed password
   router.post(
     "/createUser",
+    authenticateGoogleSignUp,
     validateUserFields,
     async (req: Request, res: Response) => {
       const {
@@ -132,20 +160,30 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
     checkAdmin,
     async (req: Request, res: Response) => {
       const { id } = req.params;
-      const updatedFields = req.body; // Prend tous les champs fournis dans le body
+      // The password only goes to Firebase Auth, never to Firestore.
+      const { password, ...updatedFields } = req.body;
 
       try {
+        const userRef = db.collection("users").doc(id);
+        const user = await userRef.get();
+        if (!user.exists) {
+          res.status(404).send("User not found");
+          return;
+        }
+
         // Mise à jour de l'utilisateur dans Firebase (pour les champs pris en charge)
-        if (updatedFields.password || updatedFields.email) {
+        if (password || updatedFields.email) {
           const updateData: admin.auth.UpdateRequest = {};
-          if (updatedFields.password)
-            updateData.password = updatedFields.password;
+          if (password) updateData.password = password;
           if (updatedFields.email) updateData.email = updatedFields.email;
-          await admin.auth().updateUser(id, updateData);
+          // The document ID is not the Firebase Auth uid.
+          await admin.auth().updateUser(user.data()?.uid, updateData);
         }
 
         // Mise à jour des champs supplémentaires dans Firestore
-        await db.collection("users").doc(id).update(updatedFields);
+        if (Object.keys(updatedFields).length > 0) {
+          await userRef.update(updatedFields);
+        }
 
         res.status(200).send("User updated successfully");
       } catch (error: unknown) {
@@ -178,7 +216,7 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
     }
   );
 
-  router.get("/userExists/:email", async (req: Request, res: Response) => {
+  router.get("/userExists/:email", requireAuth, requireSameEmail, async (req: Request, res: Response) => {
     const { email } = req.params;
 
     try {
@@ -188,8 +226,7 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
         .get();
 
       if (!userSnapshot.empty) {
-        const userData = userSnapshot.docs[0].data();
-        res.status(200).json(userData);
+        res.status(200).json({ exists: true });
       } else {
         res.status(404).send("User not found");
       }
@@ -204,9 +241,15 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
 
   router.put(
     "/updateSessionStats/:uid",
+    requireAuth,
+    requireSameUid,
     async (req: Request, res: Response) => {
       const { uid } = req.params;
-      const { sessionStats } = req.body;
+      const sessionStats = parseSessionStats(req.body.sessionStats);
+      if (!sessionStats) {
+        res.status(400).json({ message: "Invalid sessionStats" });
+        return;
+      }
 
       try {
         const usersRef = db.collection("users");
@@ -239,7 +282,7 @@ const createUserRoutes = (db: admin.firestore.Firestore) => {
   );
 
   // Get session stats for a user by ID
-  router.get("/getSessionStats/:uid", async (req: Request, res: Response) => {
+  router.get("/getSessionStats/:uid", requireAuth, requireSameUid, async (req: Request, res: Response) => {
     const { uid } = req.params;
   
     try {
